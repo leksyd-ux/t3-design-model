@@ -1,0 +1,5 @@
+
+> t3-design-model@1.0.0 explain
+> tsx scripts/run-explain.ts
+
+Wrote evidence/explain-plans.log

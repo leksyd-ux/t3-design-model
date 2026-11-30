@@ -1,0 +1,12 @@
+
+> t3-design-model@1.0.0 seed
+> tsx scripts/seed.ts
+
+Seeded admin=1 riders=6 drivers=60
+driver_profiles=60
+driver_vehicles=2
+payments=150
+ratings=150
+rides=157
+users=67
+vehicles=2

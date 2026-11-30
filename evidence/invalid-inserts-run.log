@@ -1,0 +1,5 @@
+
+> t3-design-model@1.0.0 test:invalid
+> tsx scripts/test-invalid-inserts.ts
+
+Wrote evidence/invalid-inserts.log

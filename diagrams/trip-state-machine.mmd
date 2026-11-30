@@ -1,0 +1,24 @@
+%% T3 ride status state machine — generated from the student's transition matrix
+%% Palette: #EAEEFC (state fill), #175CD3 (allowed), #B42318 (forbidden), #667085 (notes)
+%% Legend:
+%%   solid blue arrow = allowed transition
+%%   dashed red arrow = FORBIDDEN — BEFORE UPDATE OF status ON rides trigger
+%%   [*] = creation or terminal state
+
+stateDiagram-v2
+    [*] --> requested: POST /api/v1/rides
+    requested --> accepted: POST /rides/:id/accept (atomic claim)
+    requested --> cancelled: rider cancels before match
+    accepted --> driver_arrived: driver reaches pickup
+    accepted --> cancelled: cancel with fee before arrival
+    driver_arrived --> in_progress: rider boards
+    driver_arrived --> cancelled: no-show timeout
+    in_progress --> completed: dropoff + payment captured
+    completed --> [*]
+    cancelled --> [*]
+
+    in_progress -.-> cancelled: FORBIDDEN — BEFORE UPDATE OF status ON rides trigger
+    accepted -.-> in_progress: FORBIDDEN — BEFORE UPDATE OF status ON rides trigger
+    completed -.-> cancelled: FORBIDDEN — BEFORE UPDATE OF status ON rides trigger
+    cancelled -.-> requested: FORBIDDEN — BEFORE UPDATE OF status ON rides trigger
+    requested -.-> in_progress: FORBIDDEN — BEFORE UPDATE OF status ON rides trigger

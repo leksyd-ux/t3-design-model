@@ -1,0 +1,9 @@
+
+> t3-design-model@1.0.0 migrate
+> tsx scripts/migrate.ts
+
+Connecting to PostgreSQL to run migrations...
+Connected successfully. Reading migration files...
+Executing migration: 0001_schema.sql...
+Executed: 0001_schema.sql
+All migrations executed successfully.

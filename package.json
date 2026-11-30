@@ -1,0 +1,43 @@
+{
+  "name": "t3-design-model",
+  "version": "1.0.0",
+  "description": "Task 3 — API Design and Data Modeling template",
+  "type": "module",
+  "scripts": {
+    "lint": "eslint .",
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "migrate": "tsx scripts/migrate.ts",
+    "seed": "tsx scripts/seed.ts",
+    "explain": "tsx scripts/run-explain.ts",
+    "test:invalid": "tsx scripts/test-invalid-inserts.ts",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "data-modeling",
+    "api-design",
+    "postgresql",
+    "templates",
+    "bootcamp"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "pg": "^8.13.3",
+    "uuid": "^11.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "@faker-js/faker": "^9.5.0",
+    "@types/node": "^22.13.5",
+    "@types/pg": "^8.11.11",
+    "@types/uuid": "^10.0.0",
+    "eslint": "^9.39.5",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.0.6"
+  }
+}

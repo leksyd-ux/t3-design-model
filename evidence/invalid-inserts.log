@@ -1,0 +1,14 @@
+Invalid insert rejection log — Task 3
+Generated: 2026-11-26T15:17:23.981Z
+Source: scripts/invalid-inserts.sql
+
+TEST 1: REJECTED code=23505 constraint=idx_rides_active_rider message=duplicate key value violates unique constraint "idx_rides_active_rider"
+SQL: INSERT INTO rides (rider_id, status, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, pickup_address, dropoff_address, fare_estimate_minor, idempotency_key) SELECT id, 'requested', 6.5244, 3.3792, 6.5294, 3.3842, 'A', 'B', 100000, 'invalid-second-active' FROM users WHERE phone = '+2348010000001'
+
+TEST 2: REJECTED code=23514 constraint=rides_driver_status_ck message=new row for relation "rides" violates check constraint "rides_driver_status_ck"
+SQL: INSERT INTO rides (rider_id, status, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, pickup_address, dropoff_address, fare_estimate_minor, idempotency_key) SELECT id, 'accepted', 6.5244, 3.3792, 6.5294, 3.3842, 'A', 'B', 100000, 'invalid-accepted-no-driver' FROM users WHERE phone = '+2348000000000'
+
+TEST 3: REJECTED code=23514 constraint=ratings_score_check message=new row for relation "ratings" violates check constraint "ratings_score_check"
+SQL: INSERT INTO ratings (ride_id, rater_id, ratee_id, score, comment) SELECT r.id, u.id, dp.user_id, 0, 'invalid score' FROM rides r CROSS JOIN users u CROSS JOIN driver_profiles dp WHERE r.idempotency_key = 'history-0' AND u.phone = '+2348000000000' AND dp.licence_no = 'DRV-001'
+
+Result: 3/3 rejected.

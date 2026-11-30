@@ -1,0 +1,107 @@
+%% T3 ER diagram — generated from the student's ride-hailing entity list
+%% Palette: #EAEEFC (entity fill), #175CD3 (key), #B42318 (forbidden), #667085 (notes)
+%% Legend:
+%%   ||--o{  one-to-many   |  }o--o{  many-to-many via join table
+%%   PK = primary key      |  FK = foreign key      |  UQ = unique
+%%   Numeric latitude/longitude replaces PostGIS GEOGRAPHY for local proof only.
+
+erDiagram
+    users ||--o| driver_profiles : "has one profile"
+    users ||--o{ rides : "requests as rider"
+    driver_profiles ||--o{ rides : "accepts as driver"
+    vehicles ||--o{ rides : "used on trip"
+    driver_profiles }o--o{ vehicles : "authorized via driver_vehicles"
+    rides ||--o{ payments : "settled by"
+    rides ||--o{ ratings : "reviewed by"
+    users ||--o{ ratings : "writes as rater"
+
+    users {
+        uuid id PK "gen_random_uuid"
+        text phone UQ "not null"
+        text name "not null"
+        text role "rider|driver|admin"
+        text password_hash "not null"
+        timestamptz created_at "not null"
+        timestamptz updated_at "not null"
+        timestamptz deleted_at "soft delete"
+    }
+
+    driver_profiles {
+        uuid user_id PK_FK "references users"
+        text licence_no UQ "not null"
+        text verification_status "pending|approved|rejected|suspended"
+        boolean is_online "default false"
+        double latitude "local fallback for GEOGRAPHY"
+        double longitude "local fallback for GEOGRAPHY"
+        timestamptz location_updated_at "nullable"
+        numeric rating_avg "1.00..5.00"
+        int rating_count ">= 0"
+        timestamptz created_at "not null"
+        timestamptz updated_at "not null"
+        timestamptz deleted_at "soft delete"
+    }
+
+    vehicles {
+        uuid id PK "gen_random_uuid"
+        text plate UQ "not null"
+        text make "not null"
+        text model "not null"
+        text colour "not null"
+        int seats "> 0"
+        timestamptz created_at "not null"
+        timestamptz updated_at "not null"
+        timestamptz deleted_at "soft delete"
+    }
+
+    driver_vehicles {
+        uuid driver_id PK_FK "references driver_profiles"
+        uuid vehicle_id PK_FK "references vehicles"
+        boolean is_active "default true"
+        timestamptz created_at "not null"
+    }
+
+    rides {
+        uuid id PK "gen_random_uuid"
+        uuid rider_id FK "references users"
+        uuid driver_id FK "nullable until accepted"
+        uuid vehicle_id FK "nullable until accepted"
+        text status "requested|accepted|driver_arrived|in_progress|completed|cancelled"
+        double pickup_lat "not null"
+        double pickup_lng "not null"
+        double dropoff_lat "not null"
+        double dropoff_lng "not null"
+        text pickup_address "frozen snapshot"
+        text dropoff_address "frozen snapshot"
+        bigint fare_estimate_minor ">= 0"
+        bigint fare_final_minor "nullable, >= 0"
+        char currency "NGN"
+        text idempotency_key UQ "per rider"
+        timestamptz requested_at "not null"
+        timestamptz accepted_at "nullable"
+        timestamptz started_at "nullable"
+        timestamptz completed_at "nullable"
+        timestamptz cancelled_at "nullable"
+        timestamptz updated_at "not null"
+    }
+
+    payments {
+        uuid id PK "gen_random_uuid"
+        uuid ride_id FK "references rides"
+        bigint amount_minor "> 0"
+        char currency "NGN"
+        text method "card|cash|wallet"
+        text provider_ref UQ "not null"
+        text status "pending|succeeded|failed|refunded"
+        timestamptz created_at "not null"
+        timestamptz updated_at "not null"
+    }
+
+    ratings {
+        uuid id PK "gen_random_uuid"
+        uuid ride_id FK "references rides"
+        uuid rater_id FK "references users"
+        uuid ratee_id FK "references users"
+        smallint score "1..5"
+        text comment "nullable"
+        timestamptz created_at "not null"
+    }
